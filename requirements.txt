@@ -1,2 +1,3 @@
 anthropic>=0.25.0
 python-dotenv>=1.0.0
+pytest>=8.0.0  # exercises (s03, s08) ask the agent to generate and run tests
