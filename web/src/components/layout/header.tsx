@@ -23,20 +23,15 @@ export function Header() {
   const pathname = usePathname();
   const locale = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dark, setDark] = useState(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("theme");
-      if (stored) return stored === "dark";
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-    return false;
-  });
 
   function toggleDark() {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
+    // The theme is owned by the `.dark` class on <html>, which the inline
+    // script in layout.tsx sets before hydration. Keeping a React state whose
+    // initial value reads `window`/localStorage made the server (false) and
+    // client (real theme) disagree -> hydration mismatch. Flip the class
+    // directly instead; the icons below switch via CSS `dark:` variants.
+    const isDark = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
   }
 
   function switchLocale(newLocale: string) {
@@ -89,8 +84,10 @@ export function Header() {
           <button
             onClick={toggleDark}
             className="rounded-md p-1.5 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-white"
+            aria-label="Toggle theme"
           >
-            {dark ? <Sun size={16} /> : <Moon size={16} />}
+            <Sun size={16} className="hidden dark:block" />
+            <Moon size={16} className="block dark:hidden" />
           </button>
 
           <a
@@ -146,8 +143,10 @@ export function Header() {
               <button
                 onClick={toggleDark}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-white"
+                aria-label="Toggle theme"
               >
-                {dark ? <Sun size={18} /> : <Moon size={18} />}
+                <Sun size={18} className="hidden dark:block" />
+                <Moon size={18} className="block dark:hidden" />
               </button>
               <a
                 href="https://github.com/rockot/learn-claude-code-rus"
