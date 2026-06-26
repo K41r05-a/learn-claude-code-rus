@@ -186,7 +186,10 @@ def agent_loop(messages: list):
                     used_todo = True
         rounds_since_todo = 0 if used_todo else rounds_since_todo + 1
         if rounds_since_todo >= 3:
-            results.insert(0, {"type": "text", "text": "<reminder>Update your todos.</reminder>"})
+            # tool_result blocks must come first in the user turn; append the
+            # reminder after them, otherwise the API rejects the request with
+            # "tool_use ids were found without tool_result blocks immediately after".
+            results.append({"type": "text", "text": "<reminder>Update your todos.</reminder>"})
         messages.append({"role": "user", "content": results})
 
 
