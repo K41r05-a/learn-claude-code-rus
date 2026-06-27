@@ -97,7 +97,18 @@ if __name__ == "__main__":
         if query.strip().lower() in ("q", "exit", ""):
             break
         history.append({"role": "user", "content": query})
-        agent_loop(history)
+        mark = len(history)
+        try:
+            agent_loop(history)
+        except KeyboardInterrupt:
+            # Ctrl+C aborts the current task: drop this turn's partial messages
+            # so the history still ends on a user turn (a dangling assistant /
+            # tool_use turn would break the next request).
+            del history[mark:]
+            while history and history[-1]["role"] != "user":
+                history.pop()
+            print("\n[interrupted — task aborted]")
+            continue
         response_content = history[-1]["content"]
         if isinstance(response_content, list):
             for block in response_content:
