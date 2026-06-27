@@ -114,10 +114,13 @@ def auto_compact(messages: list) -> list:
         max_tokens=2000,
     )
     summary = response.content[0].text
-    # Replace all messages with compressed summary
+    # Replace all messages with the compressed summary. The history must end
+    # with a user message: auto_compact() runs right before client.messages.create
+    # (Layer 2) and right after the compact tool (Layer 3), and the model does
+    # not support assistant-message prefill ("conversation must end with a user
+    # message"). So we do NOT append a synthetic assistant acknowledgement.
     return [
         {"role": "user", "content": f"[Conversation compressed. Transcript: {transcript_path}]\n\n{summary}"},
-        {"role": "assistant", "content": "Understood. I have the context from the summary. Continuing."},
     ]
 
 

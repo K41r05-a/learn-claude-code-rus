@@ -252,9 +252,11 @@ def auto_compact(messages: list) -> list:
         max_tokens=2000,
     )
     summary = resp.content[0].text
+    # History must end with a user message (the model is called right after
+    # compaction and does not support assistant-message prefill), so no
+    # synthetic assistant acknowledgement here.
     return [
         {"role": "user", "content": f"[Compressed. Transcript: {path}]\n{summary}"},
-        {"role": "assistant", "content": "Understood. Continuing with summary context."},
     ]
 
 
