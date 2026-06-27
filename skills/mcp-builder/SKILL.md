@@ -33,12 +33,13 @@ pip install mcp
 #!/usr/bin/env python3
 """my_server.py - A simple MCP server"""
 
-from mcp.server import Server
-from mcp.server.stdio import stdio_server
-from mcp.types import Tool, TextContent
+from mcp.server.fastmcp import FastMCP
 
-# Create server instance
-server = Server("my-server")
+# Create server instance.
+# Use FastMCP — it provides the @tool()/@resource() decorators and infers the
+# input schema from type hints. The low-level `mcp.server.Server` does NOT have
+# a .tool() method (using it raises AttributeError at import time).
+server = FastMCP("my-server")
 
 # Define a tool
 @server.tool()
@@ -60,14 +61,9 @@ async def add_numbers(a: int, b: int) -> str:
     """
     return str(a + b)
 
-# Run server
-async def main():
-    async with stdio_server() as (read, write):
-        await server.run(read, write)
-
+# Run server (FastMCP.run() uses the stdio transport by default)
 if __name__ == "__main__":
-    import asyncio
-    asyncio.run(main())
+    server.run()
 ```
 
 ### 3. Register with Claude
@@ -142,9 +138,9 @@ server.connect(transport);
 
 ```python
 import httpx
-from mcp.server import Server
+from mcp.server.fastmcp import FastMCP
 
-server = Server("weather-server")
+server = FastMCP("weather-server")
 
 @server.tool()
 async def get_weather(city: str) -> str:
@@ -162,9 +158,9 @@ async def get_weather(city: str) -> str:
 
 ```python
 import sqlite3
-from mcp.server import Server
+from mcp.server.fastmcp import FastMCP
 
-server = Server("db-server")
+server = FastMCP("db-server")
 
 @server.tool()
 async def query_db(sql: str) -> str:
