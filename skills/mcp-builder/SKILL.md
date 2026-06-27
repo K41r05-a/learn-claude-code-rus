@@ -193,7 +193,7 @@ async def read_file(path: str) -> str:
 
 ```bash
 # Test with MCP Inspector
-npx @anthropics/mcp-inspector python3 my_server.py
+npx @modelcontextprotocol/inspector python3 my_server.py
 
 # Or send test messages directly
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 my_server.py
