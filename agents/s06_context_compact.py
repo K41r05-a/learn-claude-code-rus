@@ -54,7 +54,8 @@ MODEL = os.environ["MODEL_ID"]
 
 SYSTEM = f"You are a coding agent at {WORKDIR}. Use tools to solve tasks."
 
-THRESHOLD = 50000
+THRESHOLD = 10000  # diagram above keeps 50000 as the teaching number; the runtime
+                  # value is lower so the demo compacts after a few reads and burns fewer tokens
 TRANSCRIPT_DIR = WORKDIR / ".transcripts"
 KEEP_RECENT = 3
 
