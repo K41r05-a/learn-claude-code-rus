@@ -508,13 +508,12 @@ def agent_loop(messages: list):
     while True:
         inbox = BUS.read_inbox("lead")
         if inbox:
+            # Inject the inbox as a user turn only. A synthetic assistant ack here
+            # would make the request end on an assistant turn, which the model
+            # rejects ("conversation must end with a user message").
             messages.append({
                 "role": "user",
                 "content": f"<inbox>{json.dumps(inbox, indent=2)}</inbox>",
-            })
-            messages.append({
-                "role": "assistant",
-                "content": "Noted inbox messages.",
             })
         response = client.messages.create(
             model=MODEL,

@@ -678,8 +678,9 @@ def agent_loop(messages: list):
         # s10: check lead inbox
         inbox = BUS.read_inbox("lead")
         if inbox:
+            # inbox as a user turn only — a synthetic assistant ack would end the
+            # request on an assistant turn (400: must end with a user message).
             messages.append({"role": "user", "content": f"<inbox>{json.dumps(inbox, indent=2)}</inbox>"})
-            messages.append({"role": "assistant", "content": "Noted inbox messages."})
         # LLM call
         response = client.messages.create(
             model=MODEL, system=SYSTEM, messages=messages,
