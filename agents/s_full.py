@@ -530,9 +530,10 @@ class TeammateManager:
                         messages.insert(0, {"role": "user", "content":
                             f"<identity>You are '{name}', role: {role}, team: {team_name}.</identity>"})
                         messages.insert(1, {"role": "assistant", "content": f"I am {name}. Continuing."})
+                    # no synthetic assistant ack — the resumed work turn must end on
+                    # the user <auto-claimed> message, not an assistant turn (-> 400).
                     messages.append({"role": "user", "content":
                         f"<auto-claimed>Task #{task['id']}: {task['subject']}\n{task.get('description', '')}</auto-claimed>"})
-                    messages.append({"role": "assistant", "content": f"Claimed task #{task['id']}. Working on it."})
                     resume = True
                     break
             if not resume:
@@ -673,8 +674,9 @@ def agent_loop(messages: list):
         notifs = BG.drain()
         if notifs:
             txt = "\n".join(f"[bg:{n['task_id']}] {n['status']}: {n['result']}" for n in notifs)
+            # background results as a user turn only — a synthetic assistant ack
+            # would end the request on an assistant turn (400: must end with user).
             messages.append({"role": "user", "content": f"<background-results>\n{txt}\n</background-results>"})
-            messages.append({"role": "assistant", "content": "Noted background results."})
         # s10: check lead inbox
         inbox = BUS.read_inbox("lead")
         if inbox:

@@ -282,8 +282,9 @@ class TeammateManager:
                     if len(messages) <= 3:
                         messages.insert(0, make_identity_block(name, role, team_name))
                         messages.insert(1, {"role": "assistant", "content": f"I am {name}. Continuing."})
+                    # no synthetic assistant ack — the resumed work turn must end on
+                    # the user task prompt, not an assistant turn (-> 400).
                     messages.append({"role": "user", "content": task_prompt})
-                    messages.append({"role": "assistant", "content": f"Claimed task #{task['id']}. Working on it."})
                     resume = True
                     break
 
